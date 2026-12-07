@@ -5,7 +5,7 @@ import { EmptyState, PageHead } from "@/components/page-head";
 import { ProtectedImage } from "@/components/protected-image";
 import { formatDay, listPosts } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Journal" };
+export const metadata: Metadata = { title: "Journal", alternates: { canonical: "/blog" } };
 
 export default async function JournalPage() {
   const posts = await listPosts();

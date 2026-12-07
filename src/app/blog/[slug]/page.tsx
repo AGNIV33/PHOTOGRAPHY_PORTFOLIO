@@ -6,8 +6,11 @@ import { ProtectedImage } from "@/components/protected-image";
 import { formatDay, getPost, paragraphs } from "@/lib/content";
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
-  const post = await getPost((await params).slug);
-  return post ? { title: post.title, description: post.excerpt || undefined } : { title: "Journal" };
+  const { slug } = await params;
+  const post = await getPost(slug);
+  return post
+    ? { title: post.title, description: post.excerpt || undefined, alternates: { canonical: `/blog/${slug}` } }
+    : { title: "Journal" };
 }
 
 async function Post({ params }: { params: PageProps<"/blog/[slug]">["params"] }) {

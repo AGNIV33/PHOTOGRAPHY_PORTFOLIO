@@ -8,7 +8,7 @@ import { SignOutButton } from "@/components/signout-button";
 import { getUser, isAdmin } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", alternates: { canonical: "/signin" } };
 
 async function SignInBody({ searchParams }: { searchParams: PageProps<"/signin">["searchParams"] }) {
   const params = await searchParams;

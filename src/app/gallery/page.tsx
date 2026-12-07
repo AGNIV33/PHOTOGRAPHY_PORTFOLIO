@@ -9,7 +9,7 @@ import { isBackendReady } from "@/lib/env";
 import { adminListAlbums, listPhotos } from "@/lib/photos";
 import { frames } from "@/lib/placeholders";
 
-export const metadata: Metadata = { title: "Work" };
+export const metadata: Metadata = { title: "Work", alternates: { canonical: "/gallery" } };
 
 function WorkTabs() {
   return (

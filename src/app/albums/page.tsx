@@ -9,7 +9,7 @@ import { isBackendReady } from "@/lib/env";
 import { listAlbums } from "@/lib/photos";
 import { albumSlots } from "@/lib/placeholders";
 
-export const metadata: Metadata = { title: "Albums" };
+export const metadata: Metadata = { title: "Albums", alternates: { canonical: "/albums" } };
 
 async function AlbumList() {
   if (!isBackendReady) {

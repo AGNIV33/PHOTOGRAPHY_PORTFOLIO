@@ -6,7 +6,7 @@ import { site } from "@/config/site";
 import { getSettings, paragraphs } from "@/lib/content";
 import { getHeroImages } from "@/lib/hero-images";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = { title: "About", alternates: { canonical: "/about" } };
 
 export default async function AboutPage() {
   const settings = await getSettings();
