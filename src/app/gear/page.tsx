@@ -3,7 +3,7 @@ import { AboutTabs } from "@/components/about-tabs";
 import { EmptyState, PageHead } from "@/components/page-head";
 import { listGear } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Gear" };
+export const metadata: Metadata = { title: "Gear", alternates: { canonical: "/gear" } };
 
 export default async function GearPage() {
   const rows = await listGear();

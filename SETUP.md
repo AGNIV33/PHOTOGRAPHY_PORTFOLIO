@@ -5,8 +5,8 @@
 2. **SQL Editor → New query** → paste everything from `supabase/schema.sql` → **Run**.
    (Already ran it earlier? Also run `supabase/content.sql`, then `supabase/link-previews.sql`, once each.)
 3. **Authentication → URL Configuration**
-   - Site URL: `http://localhost:3000` (change to the live Vercel address later)
-   - Redirect URLs: add `http://localhost:3000/**` and `https://<your-site>.vercel.app/**` (both, or links from one place land on the other)
+   - Site URL: `https://www.suvrajitphotography.com` (use `http://localhost:3000` while building locally)
+   - Redirect URLs: add `http://localhost:3000/**` and `https://www.suvrajitphotography.com/**` (both, or links from one place land on the other)
 4. **Authentication → Email Templates** (optional, makes the sign-in email match the site).
    New free projects ignore custom templates until **Custom SMTP** is on
    (Authentication → Emails → SMTP Settings; e.g. Gmail: smtp.gmail.com, port 465, a Gmail App Password):

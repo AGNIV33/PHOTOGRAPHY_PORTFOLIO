@@ -2,6 +2,11 @@
 // TODO(confirm): city, email and social links.
 export const site = {
   name: "Suvrajit Sarkar",
+  // The site's own address. Used for canonical links, the sitemap, robots.txt and the details
+  // Google reads. No slash at the end.
+  url: "https://www.suvrajitphotography.com",
+  // The name Google shows above the result (instead of the domain).
+  siteName: "Suvrajit Sarkar Photography",
   shortName: "Suvrajit",
   role: "Photographer",
   kicker: "Visual stories",

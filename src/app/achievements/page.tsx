@@ -4,7 +4,7 @@ import { EmptyState, PageHead } from "@/components/page-head";
 import { LinkCard } from "@/components/link-card";
 import { listAchievements } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Achievements" };
+export const metadata: Metadata = { title: "Achievements", alternates: { canonical: "/achievements" } };
 
 export default async function AchievementsPage() {
   const rows = await listAchievements();

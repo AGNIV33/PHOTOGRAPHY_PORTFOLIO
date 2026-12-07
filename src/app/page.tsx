@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GalleryScroller } from "@/components/gallery-scroller";
@@ -5,6 +6,7 @@ import { Hero } from "@/components/hero";
 import { PhotoGrid } from "@/components/photo-tile";
 import { PhotoFrame } from "@/components/photo-frame";
 import { ProtectedImage } from "@/components/protected-image";
+import { site } from "@/config/site";
 import { getUser } from "@/lib/auth";
 import { isBackendReady } from "@/lib/env";
 import { getHeroImages, HERO_SLOTS } from "@/lib/hero-images";
@@ -83,10 +85,36 @@ async function AlbumRows() {
   );
 }
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: site.siteName,
+    locale: "en_IN",
+    url: "/",
+    title: site.siteName,
+    description: site.tagline,
+  },
+};
+
+// Tells Google the site's name ("Suvrajit Sarkar Photography") so it shows that above the
+// search result instead of the domain. See developers.google.com/search/docs/appearance/site-names
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.siteName,
+  alternateName: [site.name, "Suvrajit Photography"],
+  url: `${site.url}/`,
+};
+
 export default function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
+      />
       <Hero images={getHeroImages()} slots={HERO_SLOTS} />
 
       {/* Selected work */}

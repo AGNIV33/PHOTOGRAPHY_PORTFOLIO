@@ -33,6 +33,16 @@ export const metadata: Metadata = {
     template: `%s · ${site.name}`,
   },
   description: site.tagline,
+  metadataBase: new URL(site.url),
+  applicationName: site.siteName,
+  openGraph: {
+    type: "website",
+    siteName: site.siteName,
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

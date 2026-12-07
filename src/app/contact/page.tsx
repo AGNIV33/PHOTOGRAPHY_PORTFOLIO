@@ -6,6 +6,7 @@ import { getSettings, socialLinks } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Contact",
+  alternates: { canonical: "/contact" },
   description: `Write to ${site.name}: exhibitions, features, licensing, or just a word about a photograph.`,
 };
 
