@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AboutTabs } from "@/components/about-tabs";
-import { PageHead } from "@/components/page-head";
 import { PhotoGrid } from "@/components/photo-tile";
 import { site } from "@/config/site";
 import { getUser } from "@/lib/auth";
@@ -161,8 +160,10 @@ export default async function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
       />
-      <PageHead index="06" title="About" intro={intro(s)} />
-      <AboutTabs current="/about" />
+      {/* The profile comes first (no big "About" heading), so the shared link opens on him. */}
+      <div className="about-top">
+        <AboutTabs current="/about" />
+      </div>
 
       <div className="about">
         {portrait && (
@@ -175,7 +176,8 @@ export default async function AboutPage() {
         <div className="grid gap-10">
           <div className="grid gap-3">
             <span className="kicker">{site.role}</span>
-            <h2 className="display about-name">{site.name}</h2>
+            <h1 className="display about-name">{site.name}</h1>
+            <p className="about-headline">{intro(s)}</p>
           </div>
 
           <dl className="contact-facts about-facts">
