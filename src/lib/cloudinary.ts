@@ -118,11 +118,15 @@ export async function importPreviewImage(remoteUrl: string) {
   return res.public_id as string;
 }
 
-export function previewImageUrl(publicId: string) {
+// Also used for his portrait on the About page. Pass a size to crop (the share picture is 1200×630).
+export function previewImageUrl(
+  publicId: string,
+  size: { width: number; height: number; crop: "limit" | "fill"; gravity?: string } = { width: 900, height: 900, crop: "limit" },
+) {
   return cloudinary.url(publicId, {
     type: "upload",
     secure: true,
-    transformation: [{ width: 900, height: 900, crop: "limit" }, { fetch_format: "auto", quality: "auto" }],
+    transformation: [size, { fetch_format: size.crop === "fill" ? "jpg" : "auto", quality: "auto" }],
   });
 }
 

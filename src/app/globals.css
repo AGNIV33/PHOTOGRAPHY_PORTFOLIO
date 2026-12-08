@@ -1553,6 +1553,67 @@ textarea.field {
   }
 }
 
+.about-name {
+  font-size: clamp(44px, 6vw, 84px);
+}
+
+.about-facts {
+  margin-top: 0;
+}
+
+.about-section .about-facts,
+.about-section .ledger {
+  border-top: 0;
+}
+
+.about-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.about-tag {
+  padding: 4px 12px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--hairline);
+}
+
+.about-quote {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--safelight);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.about-quote footer {
+  font-style: normal;
+}
+
+.about-section {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+}
+
+.about-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.portrait-edit img {
+  aspect-ratio: 4 / 5;
+  max-width: 260px;
+}
+
 /* ---------- Achievements & gear lists ---------- */
 
 .ledger {

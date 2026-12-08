@@ -66,7 +66,41 @@ export type Settings = {
   instagram: string;
   facebook: string;
   whatsapp: string;
+  // About page profile. All optional; an empty field is simply not shown.
+  // One line under his name, e.g. "Street photographer".
+  headline: string;
+  // Cloudinary id of his portrait, in the public previews folder ("" when there is none).
+  portrait: string;
+  // The year he started photographing, e.g. "1998".
+  started_year: string;
+  // Comma separated, e.g. "Street, Documentary, Portraits".
+  genres: string;
+  languages: string;
+  // A short quote about how he works.
+  statement: string;
+  // Comma separated, e.g. "Photo walks, Workshops, Exhibitions".
+  available_for: string;
+  youtube: string;
 };
+
+const SETTINGS_TEXT_FIELDS = [
+  "about", "city", "email", "instagram", "facebook", "whatsapp",
+  "headline", "portrait", "started_year", "genres", "languages", "statement", "available_for", "youtube",
+] as const satisfies readonly (keyof Settings)[];
+
+// "Street, Documentary" → ["Street", "Documentary"]
+export function listOf(text: string) {
+  return text
+    .split(/[,\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+// The portrait as a public web link. "og" is the 1200×630 picture shown when the page is shared.
+export function portraitUrl(publicId: string, size: "page" | "og" = "page") {
+  if (!publicId || !isBackendReady) return null;
+  return size === "og" ? previewImageUrl(publicId, { width: 1200, height: 630, crop: "fill", gravity: "face" }) : previewImageUrl(publicId);
+}
 
 const POST_FIELDS =
   "id, slug, title, excerpt, body, cover_public_id, cover_width, cover_height, published_on, status, created_at";
@@ -162,8 +196,10 @@ export async function listGear(): Promise<GearRow[]> {
   return (data ?? []) as GearRow[];
 }
 
+const EMPTY_SETTINGS = Object.fromEntries(SETTINGS_TEXT_FIELDS.map((k) => [k, ""])) as Settings;
+
 const DEFAULT_SETTINGS: Settings = {
-  about: "",
+  ...EMPTY_SETTINGS,
   city: site.city,
   email: "",
   instagram: site.social.find((s) => s.label === "Instagram")?.href ?? "",
@@ -184,14 +220,9 @@ export async function getSettings(): Promise<Settings> {
   if (!data) return DEFAULT_SETTINGS;
   // Empty boxes in the dashboard fall back to the defaults.
   const s = { ...DEFAULT_SETTINGS, ...(data as Partial<Settings>) };
-  return {
-    about: s.about || DEFAULT_SETTINGS.about,
-    city: s.city || DEFAULT_SETTINGS.city,
-    email: s.email || DEFAULT_SETTINGS.email,
-    instagram: s.instagram || DEFAULT_SETTINGS.instagram,
-    facebook: s.facebook || DEFAULT_SETTINGS.facebook,
-    whatsapp: s.whatsapp || DEFAULT_SETTINGS.whatsapp,
-  };
+  return Object.fromEntries(
+    SETTINGS_TEXT_FIELDS.map((k) => [k, (typeof s[k] === "string" && s[k]) || DEFAULT_SETTINGS[k]]),
+  ) as Settings;
 }
 
 export function socialLinks(s: Settings) {
@@ -230,7 +261,10 @@ export async function adminListGear() {
 
 export async function adminGetSettings(): Promise<Settings> {
   const { data } = await createAdminClient().from("site_settings").select("*").eq("id", 1).maybeSingle();
-  const row = { about: "", city: "", email: "", instagram: "", facebook: "", whatsapp: "", ...((data as Partial<Settings> | null) ?? {}) };
+  const saved = (data as Partial<Settings> | null) ?? {};
+  const row = Object.fromEntries(
+    SETTINGS_TEXT_FIELDS.map((k) => [k, typeof saved[k] === "string" ? saved[k] : ""]),
+  ) as Settings;
   // Show the number that is already live, so the dashboard form is never confusingly empty.
   return { ...row, whatsapp: row.whatsapp || DEFAULT_SETTINGS.whatsapp };
 }

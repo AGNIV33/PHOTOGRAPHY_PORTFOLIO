@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { AdminGate } from "@/components/admin/admin-gate";
 import { SettingsForm } from "@/components/admin/settings-form";
-import { adminGetSettings } from "@/lib/content";
+import { adminGetSettings, portraitUrl } from "@/lib/content";
 
 async function About() {
-  return <SettingsForm initial={await adminGetSettings()} />;
+  const initial = await adminGetSettings();
+  return <SettingsForm initial={initial} portraitPreview={portraitUrl(initial.portrait)} />;
 }
 
 export default function AboutAdminPage() {
