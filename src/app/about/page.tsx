@@ -6,7 +6,7 @@ import { PageHead } from "@/components/page-head";
 import { PhotoGrid } from "@/components/photo-tile";
 import { site } from "@/config/site";
 import { getUser } from "@/lib/auth";
-import { currentYear, getSettings, listAchievements, listGear, listOf, paragraphs, portraitUrl, socialLinks, type Settings } from "@/lib/content";
+import { currentYear, getSettings, linesOf, listAchievements, listGear, listOf, paragraphs, portraitUrl, socialLinks, type Settings } from "@/lib/content";
 import { isBackendReady } from "@/lib/env";
 import { getHeroImages } from "@/lib/hero-images";
 import { listPhotos } from "@/lib/photos";
@@ -49,6 +49,70 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: { card: images ? "summary_large_image" : "summary", title, description, images: images?.map((i) => i.url) },
   };
+}
+
+// Work, education and personal details, like a résumé. Rows without text are left out.
+function Resume({ s }: { s: Settings }) {
+  type Row = { label: string; value: React.ReactNode };
+  const work: Row[] = [];
+  const personal: Row[] = [];
+  let rows = work;
+  const add = (label: string, value: React.ReactNode, show: boolean) => show && rows.push({ label, value });
+  const list = (text: string) => (
+    <ul className="about-lines">
+      {linesOf(text).map((l, i) => (
+        <li key={i}>{l}</li>
+      ))}
+    </ul>
+  );
+  const tags = (text: string) => (
+    <span className="about-tags">
+      {listOf(text).map((t) => (
+        <span key={t} className="about-tag">{t}</span>
+      ))}
+    </span>
+  );
+  add("Current work", s.current_work, !!s.current_work);
+  add("Work history", list(s.work_history), linesOf(s.work_history).length > 0);
+  add("Education", list(s.education), linesOf(s.education).length > 0);
+  add("Courses and workshops", list(s.training), linesOf(s.training).length > 0);
+  add("Clubs and memberships", list(s.memberships), linesOf(s.memberships).length > 0);
+  add("Skills", tags(s.skills), listOf(s.skills).length > 0);
+  rows = personal;
+  add("Born", s.born, !!s.born);
+  add("Hometown", s.hometown, !!s.hometown);
+  add("Nationality", s.nationality, !!s.nationality);
+  add("Marital status", s.marital_status, !!s.marital_status);
+  add("Family", s.family, !!s.family);
+  add("Hobbies and interests", tags(s.hobbies), listOf(s.hobbies).length > 0);
+  if (work.length + personal.length === 0) return null;
+
+  const group = (title: string, items: Row[]) =>
+    items.length > 0 && (
+      <div className="grid gap-3 content-start">
+        <h3 className="label">{title}</h3>
+        <dl className="contact-facts about-facts">
+          {items.map((r) => (
+            <div key={r.label}>
+              <dt className="label">{r.label}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+
+  return (
+    <section className="about-section" aria-labelledby="about-resume">
+      <div className="about-section-head">
+        <h2 id="about-resume" className="kicker">Profile</h2>
+      </div>
+      <div className="about-resume">
+        {group("Work and education", work)}
+        {group("Personal", personal)}
+      </div>
+    </section>
+  );
 }
 
 // Six open photographs, newest first. Needs the visitor's sign-in state, so it streams in.
@@ -189,6 +253,8 @@ export default async function AboutPage() {
           </div>
         </div>
       </div>
+
+      <Resume s={s} />
 
       <Suspense fallback={null}>
         <SelectedWork />

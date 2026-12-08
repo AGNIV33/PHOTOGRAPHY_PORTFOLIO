@@ -1593,6 +1593,23 @@ textarea.field {
   font-style: normal;
 }
 
+.about-lines {
+  display: grid;
+  gap: 6px;
+}
+
+.about-resume {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .about-resume {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+}
+
 .about-section {
   display: grid;
   gap: var(--space-4);
