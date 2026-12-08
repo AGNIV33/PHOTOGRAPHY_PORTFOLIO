@@ -1553,6 +1553,16 @@ textarea.field {
   }
 }
 
+.about-top {
+  padding-top: var(--space-5);
+}
+
+.about-headline {
+  max-width: 48ch;
+  color: var(--ink-2);
+  font-size: 18px;
+}
+
 .about-name {
   font-size: clamp(44px, 6vw, 84px);
 }
@@ -1591,6 +1601,23 @@ textarea.field {
 
 .about-quote footer {
   font-style: normal;
+}
+
+.about-lines {
+  display: grid;
+  gap: 6px;
+}
+
+.about-resume {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .about-resume {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
 }
 
 .about-section {

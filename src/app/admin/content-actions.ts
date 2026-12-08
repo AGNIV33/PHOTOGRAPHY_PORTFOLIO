@@ -292,11 +292,23 @@ export async function saveSettings(input: Settings) {
     statement: text(input.statement, 600),
     available_for: text(input.available_for, 300),
     youtube: webLink(input.youtube, "YouTube"),
+    current_work: text(input.current_work, 200),
+    work_history: text(input.work_history, 3000),
+    education: text(input.education, 3000),
+    training: text(input.training, 3000),
+    memberships: text(input.memberships, 2000),
+    skills: text(input.skills, 500),
+    born: text(input.born, 100),
+    hometown: text(input.hometown, 100),
+    nationality: text(input.nationality, 60),
+    marital_status: text(input.marital_status, 60),
+    family: text(input.family, 300),
+    hobbies: text(input.hobbies, 300),
     updated_at: new Date().toISOString(),
   });
   if (error) {
     if (/column/i.test(error.message)) {
-      throw new Error("The database needs a one-time update for the new About fields (supabase/about-profile.sql).");
+      throw new Error("The database needs a one-time update for the new About fields (supabase/about-profile.sql and supabase/about-resume.sql).");
     }
     throw new Error(error.message);
   }

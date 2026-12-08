@@ -81,17 +81,40 @@ export type Settings = {
   // Comma separated, e.g. "Photo walks, Workshops, Exhibitions".
   available_for: string;
   youtube: string;
+  // Résumé details. Lists marked "one per line" become one row each on the page.
+  current_work: string;
+  work_history: string; // one per line
+  education: string; // one per line
+  training: string; // one per line
+  memberships: string; // one per line
+  skills: string; // comma separated
+  born: string;
+  hometown: string;
+  nationality: string;
+  marital_status: string;
+  family: string;
+  hobbies: string; // comma separated
 };
 
 const SETTINGS_TEXT_FIELDS = [
   "about", "city", "email", "instagram", "facebook", "whatsapp",
   "headline", "portrait", "started_year", "genres", "languages", "statement", "available_for", "youtube",
+  "current_work", "work_history", "education", "training", "memberships", "skills",
+  "born", "hometown", "nationality", "marital_status", "family", "hobbies",
 ] as const satisfies readonly (keyof Settings)[];
 
 // "Street, Documentary" → ["Street", "Documentary"]
 export function listOf(text: string) {
   return text
     .split(/[,\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+// One entry per line, blank lines skipped.
+export function linesOf(text: string) {
+  return text
+    .split("\n")
     .map((s) => s.trim())
     .filter(Boolean);
 }

@@ -153,6 +153,71 @@ export function SettingsForm({ initial, portraitPreview }: { initial: Settings; 
       </section>
 
       <section className="admin-panel grid gap-4">
+        <span className="kicker">Work and education</span>
+        <label className="grid gap-1.5">
+          <span className="label">Current work</span>
+          <input className="field" {...field("current_work")} placeholder="Freelance photographer / Retired from …" />
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Work history</span>
+          <textarea className="field" rows={4} {...field("work_history")} placeholder={"1990 – 2020 · Job title, Company, City\n2020 – now · Freelance photographer"} />
+          <span className="text-[14px] text-[var(--ink-2)]">One job per line.</span>
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Education</span>
+          <textarea className="field" rows={4} {...field("education")} placeholder={"1985 · B.Com, University of Calcutta\n1982 · Higher Secondary, School name"} />
+          <span className="text-[14px] text-[var(--ink-2)]">One per line.</span>
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Photography courses and workshops</span>
+          <textarea className="field" rows={3} {...field("training")} placeholder="2015 · Street photography workshop, Name of organiser" />
+          <span className="text-[14px] text-[var(--ink-2)]">One per line.</span>
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Clubs and memberships</span>
+          <textarea className="field" rows={3} {...field("memberships")} placeholder="Member, Name of photography club (since 2010)" />
+          <span className="text-[14px] text-[var(--ink-2)]">One per line.</span>
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Skills</span>
+          <input className="field" {...field("skills")} placeholder="Black and white, Low light, Lightroom, Darkroom printing" />
+          <span className="text-[14px] text-[var(--ink-2)]">Separate with commas.</span>
+        </label>
+      </section>
+
+      <section className="admin-panel grid gap-4">
+        <span className="kicker">Personal details</span>
+        <span className="text-[14px] text-[var(--ink-2)]">These are shown publicly on the About page. Fill only what you are happy for anyone to see.</span>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1.5">
+            <span className="label">Born</span>
+            <input className="field" {...field("born")} placeholder="1965, Kolkata" />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="label">Hometown</span>
+            <input className="field" {...field("hometown")} placeholder="Kolkata, West Bengal" />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="label">Nationality</span>
+            <input className="field" {...field("nationality")} placeholder="Indian" />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="label">Marital status</span>
+            <input className="field" {...field("marital_status")} placeholder="Married" />
+          </label>
+        </div>
+        <label className="grid gap-1.5">
+          <span className="label">Family</span>
+          <input className="field" {...field("family")} placeholder="Married, one son" />
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Hobbies and interests</span>
+          <input className="field" {...field("hobbies")} placeholder="Music, Travel, Reading" />
+          <span className="text-[14px] text-[var(--ink-2)]">Separate with commas.</span>
+        </label>
+      </section>
+
+      <section className="admin-panel grid gap-4">
         <span className="kicker">Contact and links</span>
         <label className="grid gap-1.5">
           <span className="label">Email shown on the Contact and About pages</span>
