@@ -266,18 +266,50 @@ export async function saveSettings(input: Settings) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("The email address doesn't look right.");
   }
-  const { error } = await createAdminClient()
-    .from("site_settings")
-    .upsert({
-      id: 1,
-      about: text(input.about, 20000),
-      city: text(input.city, 100),
-      email,
-      instagram: webLink(input.instagram, "Instagram"),
-      facebook: webLink(input.facebook, "Facebook"),
-      whatsapp: whatsappLink(input.whatsapp),
-      updated_at: new Date().toISOString(),
-    });
-  if (error) throw new Error(error.message);
+  const startedYear = text(input.started_year, 4);
+  if (startedYear && (!/^\d{4}$/.test(startedYear) || +startedYear < 1900 || +startedYear > new Date().getFullYear())) {
+    throw new Error("Write the year you started as four digits, for example 1998.");
+  }
+  // Only a picture uploaded from this form (previews folder) can be the portrait, never his photographs.
+  const portrait = text(input.portrait, 300);
+  if (portrait && !portrait.startsWith(`${PREVIEW_FOLDER}/`)) throw new Error("That portrait picture can't be used.");
+
+  const db = createAdminClient();
+  const { data: before } = await db.from("site_settings").select("portrait").eq("id", 1).maybeSingle();
+  const { error } = await db.from("site_settings").upsert({
+    id: 1,
+    about: text(input.about, 20000),
+    city: text(input.city, 100),
+    email,
+    instagram: webLink(input.instagram, "Instagram"),
+    facebook: webLink(input.facebook, "Facebook"),
+    whatsapp: whatsappLink(input.whatsapp),
+    headline: text(input.headline, 160),
+    portrait,
+    started_year: startedYear,
+    genres: text(input.genres, 300),
+    languages: text(input.languages, 200),
+    statement: text(input.statement, 600),
+    available_for: text(input.available_for, 300),
+    youtube: webLink(input.youtube, "YouTube"),
+    updated_at: new Date().toISOString(),
+  });
+  if (error) {
+    if (/column/i.test(error.message)) {
+      throw new Error("The database needs a one-time update for the new About fields (supabase/about-profile.sql).");
+    }
+    throw new Error(error.message);
+  }
+  // A replaced or removed portrait is deleted from storage too.
+  const old = (before as { portrait?: string } | null)?.portrait;
+  if (old && old !== portrait) await deletePreviewImage(old).catch(() => {});
   updateTag(CONTENT_TAGS.settings);
+}
+
+// A portrait was uploaded but the form was never saved: remove the file again.
+export async function discardPortrait(publicId: string) {
+  await requireAdmin();
+  if (!publicId.startsWith(`${PREVIEW_FOLDER}/`)) return;
+  const { data } = await createAdminClient().from("site_settings").select("portrait").eq("id", 1).maybeSingle();
+  if ((data as { portrait?: string } | null)?.portrait !== publicId) await deletePreviewImage(publicId).catch(() => {});
 }

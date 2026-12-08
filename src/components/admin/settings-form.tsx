@@ -1,20 +1,48 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { saveSettings } from "@/app/admin/content-actions";
+import { useRef, useState, useTransition } from "react";
+import { discardPortrait, getPreviewUploadSignature, saveSettings } from "@/app/admin/content-actions";
 import type { Settings } from "@/lib/content";
+import { uploadToCloudinary } from "@/lib/upload-client";
 
-export function SettingsForm({ initial }: { initial: Settings }) {
+type TextField = Exclude<keyof Settings, "portrait">;
+
+export function SettingsForm({ initial, portraitPreview }: { initial: Settings; portraitPreview: string | null }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
+  const [preview, setPreview] = useState(portraitPreview);
+  const [progress, setProgress] = useState<number | null>(null);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const field = (name: keyof Settings) => ({
+  const fileRef = useRef<HTMLInputElement>(null);
+  // Portraits uploaded in this visit; any that end up unused are deleted again.
+  const uploaded = useRef<string[]>([]);
+
+  const field = (name: TextField) => ({
     value: values[name],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setValues({ ...values, [name]: e.target.value }),
   });
+
+  async function pickPortrait(file: File | undefined) {
+    if (!file) return;
+    setError("");
+    setProgress(0);
+    try {
+      const sig = await getPreviewUploadSignature();
+      const up = await uploadToCloudinary(file, sig, setProgress);
+      uploaded.current.push(up.public_id);
+      setValues((v) => ({ ...v, portrait: up.public_id }));
+      setPreview(URL.createObjectURL(file));
+      setMsg("Portrait uploaded. Press Save to show it on the website.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The picture could not be uploaded.");
+    } finally {
+      setProgress(null);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   return (
     <form
@@ -24,6 +52,9 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         start(async () => {
           try {
             await saveSettings(values);
+            const unused = uploaded.current.filter((p) => p !== values.portrait);
+            uploaded.current = [];
+            await Promise.all(unused.map((p) => discardPortrait(p)));
             setError("");
             setMsg("Saved. The website shows the new details now.");
             router.refresh();
@@ -34,23 +65,97 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         });
       }}
     >
+      <p className="text-[var(--ink-2)]">
+        Everything here appears on the About page (suvrajitphotography.com/about), which you can share as your portfolio. Leave a box empty to
+        hide it.
+      </p>
+
       <section className="admin-panel grid gap-4">
-        <span className="kicker">About page</span>
+        <span className="kicker">Profile</span>
+        <div className="grid gap-3">
+          <span className="label">Your portrait</span>
+          {preview ? (
+            <div className="post-cover-edit portrait-edit">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={preview} alt="" />
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()} disabled={progress !== null}>
+                  {progress === null ? "Change portrait" : `Uploading… ${Math.round(progress * 100)}%`}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setValues({ ...values, portrait: "" });
+                    setPreview(null);
+                  }}
+                >
+                  Remove portrait
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()} disabled={progress !== null}>
+                {progress === null ? "Choose a portrait" : `Uploading… ${Math.round(progress * 100)}%`}
+              </button>
+            </div>
+          )}
+          <span className="text-[14px] text-[var(--ink-2)]">
+            A photo of you, ideally upright. It is also the picture people see when the About link is shared on WhatsApp or Facebook.
+          </span>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => pickPortrait(e.target.files?.[0])} />
+        </div>
+        <label className="grid gap-1.5">
+          <span className="label">One line about you</span>
+          <input className="field" {...field("headline")} placeholder="Street photographer documenting everyday life in Kolkata" />
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1.5">
+            <span className="label">City</span>
+            <input className="field" {...field("city")} placeholder="Kolkata" />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="label">Photographing since (year)</span>
+            <input className="field" inputMode="numeric" maxLength={4} {...field("started_year")} placeholder="1998" />
+          </label>
+        </div>
+        <label className="grid gap-1.5">
+          <span className="label">What you photograph</span>
+          <input className="field" {...field("genres")} placeholder="Street, Documentary, Portraits, Travel" />
+          <span className="text-[14px] text-[var(--ink-2)]">Separate with commas.</span>
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Languages you speak</span>
+          <input className="field" {...field("languages")} placeholder="Bengali, English, Hindi" />
+        </label>
+        <label className="grid gap-1.5">
+          <span className="label">Available for</span>
+          <input className="field" {...field("available_for")} placeholder="Photo walks, Workshops, Exhibitions, Commissions" />
+          <span className="text-[14px] text-[var(--ink-2)]">Separate with commas.</span>
+        </label>
+      </section>
+
+      <section className="admin-panel grid gap-4">
+        <span className="kicker">Your story</span>
         <label className="grid gap-1.5">
           <span className="label">About you</span>
           <textarea className="field post-body-field" rows={12} {...field("about")} placeholder="I started photographing the streets of Kolkata in…" />
-          <span className="text-[14px] text-[var(--ink-2)]">Leave an empty line between paragraphs.</span>
+          <span className="text-[14px] text-[var(--ink-2)]">Leave an empty line between paragraphs. The first paragraph is shown larger.</span>
         </label>
-        <label className="grid gap-1.5 max-w-sm">
-          <span className="label">City</span>
-          <input className="field" {...field("city")} placeholder="Kolkata" />
+        <label className="grid gap-1.5">
+          <span className="label">A short quote about how you work</span>
+          <textarea className="field" rows={3} {...field("statement")} placeholder="I wait for the moment the street forgets I am there." />
         </label>
+        <span className="text-[14px] text-[var(--ink-2)]">
+          Awards, exhibitions and cameras are added on the Achievements and Gear pages. The About page shows them automatically.
+        </span>
       </section>
 
       <section className="admin-panel grid gap-4">
         <span className="kicker">Contact and links</span>
         <label className="grid gap-1.5">
-          <span className="label">Email shown on the Contact page</span>
+          <span className="label">Email shown on the Contact and About pages</span>
           <input className="field" type="email" {...field("email")} placeholder="name@example.com" />
         </label>
         <label className="grid gap-1.5">
@@ -65,6 +170,10 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           <span className="label">Facebook link</span>
           <input className="field" {...field("facebook")} placeholder="https://www.facebook.com/yourname" />
         </label>
+        <label className="grid gap-1.5">
+          <span className="label">YouTube link</span>
+          <input className="field" {...field("youtube")} placeholder="https://www.youtube.com/@yourname" />
+        </label>
         <span className="text-[14px] text-[var(--ink-2)]">Until a link is added, its icon in the website footer stays greyed out. WhatsApp is already filled in; change it here any time.</span>
       </section>
 
@@ -72,7 +181,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         <span className="text-[14px] mr-auto" role="status">
           {error ? <span className="text-[var(--safelight)]">{error}</span> : msg}
         </span>
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+        <button type="submit" className="btn btn-primary" disabled={pending || progress !== null}>
           {pending ? "Saving…" : "Save"}
         </button>
       </div>
